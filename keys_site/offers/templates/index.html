@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Предложения</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f0f2f5;
+            padding: 20px;
+        }
+        .container { max-width: 1200px; margin: 0 auto; }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 20px;
+            padding: 30px 40px;
+            margin-bottom: 30px;
+            color: white;
+        }
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        .header h1 { font-size: 28px; }
+        .header-actions { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+        
+        .project-selector {
+            background: rgba(255,255,255,0.15);
+            border-radius: 12px;
+            padding: 8px 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+        .project-selector select {
+            padding: 6px 12px;
+            border-radius: 8px;
+            border: none;
+            font-weight: 600;
+        }
+        
+        .votes-info {
+            background: rgba(255,255,255,0.2);
+            padding: 8px 20px;
+            border-radius: 20px;
+        }
+        .votes-info .votes-count {
+            font-weight: 700;
+            font-size: 18px;
+        }
+        .votes-info .votes-max {
+            opacity: 0.8;
+        }
+        
+        .btn {
+            padding: 10px 24px;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .btn-primary { background: white; color: #667eea; }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(0,0,0,0.2); }
+        .btn-outline { background: transparent; border: 2px solid white; color: white; }
+        .btn-outline:hover { background: white; color: #667eea; }
+        .btn-success { background: #48bb78; color: white; }
+        .btn-success:hover { background: #38a169; }
+        .btn-danger { background: #fc8181; color: white; }
+        .btn-danger:hover { background: #f56565; }
+        .btn-warning { background: #f6ad55; color: white; }
+        .btn-warning:hover { background: #ed8936; }
+        .btn-sm { padding: 4px 12px; font-size: 12px; }
+
+        .admin-panel {
+            background: #fed7d7;
+            border-radius: 12px;
+            padding: 10px 20px;
+            margin-bottom: 20px;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .admin-panel .label {
+            font-weight: 600;
+            color: #9b2c2c;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 30px;
+            background: white;
+            padding: 8px;
+            border-radius: 16px;
+            flex-wrap: wrap;
+        }
+        .tab {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: transparent;
+            color: #718096;
+            flex: 1;
+            min-width: 120px;
+            text-align: center;
+        }
+        .tab:hover { background: #f7fafc; }
+        .tab.active { background: #667eea; color: white; }
+        .tab .count {
+            background: rgba(255,255,255,0.2);
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 13px;
+            margin-left: 8px;
+        }
+        .tab.active .count { background: rgba(255,255,255,0.3); }
+
+        .tab-content { display: none; animation: fadeIn 0.5s; }
+        .tab-content.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .offers-table {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        .offers-table table { width: 100%; border-collapse: collapse; }
+        .offers-table th {
+            background: #f7fafc;
+            padding: 16px 20px;
+            text-align: left;
+            font-weight: 600;
+            color: #4a5568;
+        }
+        .offers-table td {
+            padding: 16px 20px;
+            border-top: 1px solid #e2e8f0;
+            vertical-align: middle;
+        }
+        .offers-table tr:hover { background: #f7fafc; }
+        
+        .offer-text {
+            color: #2d3748;
+            text-decoration: none;
+            font-weight: 500;
+            display: block;
+            word-wrap: break-word;
+            word-break: break-word;
+            line-height: 1.5;
+        }
+        .offer-text:hover { color: #667eea; }
+        
+        .offer-author { display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+        .avatar {
+            width: 36px; height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+        
+        .vote-btn {
+            padding: 4px 12px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+        .vote-btn:hover { transform: scale(1.05); }
+        .vote-btn.like:hover { background: #c6f6d5; border-color: #48bb78; }
+        .vote-btn.dislike:hover { background: #fed7d7; border-color: #fc8181; }
+        
+        .vote-btn.like.active { background: #48bb78; color: white; border-color: #48bb78; }
+        .vote-btn.dislike.active { background: #fc8181; color: white; border-color: #fc8181; }
+        .vote-btn.like.active:hover { background: #38a169; border-color: #38a169; }
+        .vote-btn.dislike.active:hover { background: #f56565; border-color: #f56565; }
+        
+        .vote-count { font-weight: 600; min-width: 30px; display: inline-block; }
+        .vote-count .total-number { color: #667eea; font-weight: 700; }
+        
+        .offer-date { color: #718096; font-size: 14px; white-space: nowrap; }
+        .empty-state { text-align: center; padding: 60px 20px; color: #a0aec0; }
+        .empty-state .emoji { font-size: 48px; display: block; margin-bottom: 16px; }
+        .offer-actions { display: flex; gap: 8px; flex-wrap: wrap; white-space: nowrap; }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal.active { display: flex; }
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 600px;
+            width: 90%;
+            animation: slideUp 0.3s;
+        }
+        @keyframes slideUp { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 28px;
+            cursor: pointer;
+            color: #a0aec0;
+        }
+        .modal-close:hover { color: #2d3748; }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; font-weight: 600; margin-bottom: 8px; color: #2d3748; }
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 15px;
+            font-family: inherit;
+            resize: vertical;
+        }
+        .form-group textarea:focus { outline: none; border-color: #667eea; }
+        .form-actions { display: flex; gap: 12px; justify-content: flex-end; margin-top: 24px; }
+
+        .messages { margin-bottom: 20px; }
+        .message {
+            padding: 12px 20px;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            font-weight: 500;
+        }
+        .message.success { background: #c6f6d5; color: #276749; }
+        .message.error { background: #fed7d7; color: #9b2c2c; }
+
+        @media (max-width: 768px) {
+            .header { padding: 20px; }
+            .header h1 { font-size: 20px; }
+            .tabs { flex-direction: column; }
+            .offers-table { overflow-x: auto; }
+            .offers-table table { min-width: 600px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+            <div class="message {{ message.tags }}">{{ message }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="header">
+            <div class="header-top">
+                <h1>💡 Предложения команды</h1>
+                <div class="header-actions">
+                    <span class="votes-info">
+                        🎯 Голосов: <span class="votes-count" id="user-votes-count">{{ user_votes_count }}</span>
+                        <span class="votes-max" id="user-votes-max">из {{ max_votes_per_user }}</span>
+                    </span>
+                    {% if user.is_authenticated %}
+                        <button class="btn btn-primary" onclick="openModal()">➕ Добавить</button>
+                        <a href="{% url 'create_project' %}" class="btn btn-outline">📁 Создать проект</a>
+                        {% if is_admin or is_superuser %}
+                            {% if current_project %}
+                                <a href="{% url 'manage_project' current_project.id %}" class="btn btn-outline">⚙️ Управление</a>
+                            {% endif %}
+                        {% endif %}
+                        {% if is_superuser %}
+                            <a href="{% url 'register_user' %}" class="btn btn-outline">👤 Регистрация</a>
+                        {% endif %}
+                        <a href="{% url 'logout' %}" class="btn btn-outline">🚪 Выйти</a>
+                    {% else %}
+                        <a href="{% url 'login' %}" class="btn btn-primary">🔑 Войти</a>
+                    {% endif %}
+                </div>
+            </div>
+            
+            {% if user.is_authenticated %}
+            <div class="project-selector">
+                <span style="opacity:0.8;">📁 Проект:</span>
+                <select onchange="switchProject(this.value)">
+                    {% for project in user_projects %}
+                        <option value="{{ project.id }}" {% if current_project and project.id == current_project.id %}selected{% endif %}>
+                            {{ project.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+                {% if current_project %}
+                    <span style="opacity:0.7; font-size:13px;">👥 {{ current_project.users.count }} участников</span>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+
+        {% if is_admin or is_superuser %}
+            {% if current_project %}
+            <div class="admin-panel">
+                <span class="label">🔐 Панель администратора</span>
+                <a href="{% url 'manage_project' current_project.id %}" class="btn btn-warning btn-sm">⚙️ Управление проектом</a>
+                <a href="/admin/" class="btn btn-danger btn-sm" target="_blank">🔧 Админка</a>
+                {% if is_superuser %}
+                    <a href="{% url 'register_user' %}" class="btn btn-success btn-sm">👤 Регистрация</a>
+                {% endif %}
+            </div>
+            {% endif %}
+        {% endif %}
+
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('new', this)">🆕 Новые <span class="count">{{ new_offers|length }}</span></button>
+            <button class="tab" onclick="switchTab('work', this)">⚡ В работе <span class="count">{{ work_offers|length }}</span></button>
+            <button class="tab" onclick="switchTab('pleasant_ones', this)">✅ Принятые <span class="count">{{ pleasant_offers|length }}</span></button>
+            <button class="tab" onclick="switchTab('rejected', this)">❌ Отклонённые <span class="count">{{ rejected_offers|length }}</span></button>
+        </div>
+
+        <div class="tab-content active" id="tab-new">
+            {% include 'offer_table.html' with offers=new_offers %}
+        </div>
+        <div class="tab-content" id="tab-work">
+            {% include 'offer_table.html' with offers=work_offers %}
+        </div>
+        <div class="tab-content" id="tab-pleasant_ones">
+            {% include 'offer_table.html' with offers=pleasant_offers %}
+        </div>
+        <div class="tab-content" id="tab-rejected">
+            {% include 'offer_table.html' with offers=rejected_offers %}
+        </div>
+
+        <div class="modal" id="createModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>💡 Добавить предложение</h2>
+                    <button class="modal-close" onclick="closeModal()">&times;</button>
+                </div>
+                <form method="POST" action="{% url 'create_offer' %}">
+                    {% csrf_token %}
+                    <div class="form-group">
+                        <label for="offer_text">Ваше предложение</label>
+                        <textarea id="offer_text" name="offer_text" rows="4" placeholder="Опишите ваше предложение..." required></textarea>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-outline" onclick="closeModal()" style="border-color: #e2e8f0; color: #4a5568;">Отмена</button>
+                        <button type="submit" class="btn btn-success">📤 Отправить</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function switchTab(status, btn) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.getElementById('tab-' + status).classList.add('active');
+            document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
+            btn.classList.add('active');
+        }
+
+        function switchProject(projectId) {
+            if (projectId) {
+                window.location.href = `/switch-project/${projectId}/`;
+            }
+        }
+
+        function openModal() {
+            document.getElementById('createModal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('createModal').classList.remove('active');
+        }
+
+        document.getElementById('createModal').addEventListener('click', function(e) {
+            if (e.target === this) closeModal();
+        });
+
+        function getCSRFToken() {
+            return document.querySelector('[name=csrfmiddlewaretoken]')?.value || '';
+        }
+
+        // Функция vote теперь только в offer_table.html
+        // Здесь она не нужна, так как используется из offer_table.html
+    </script>
+</body>
+</html>

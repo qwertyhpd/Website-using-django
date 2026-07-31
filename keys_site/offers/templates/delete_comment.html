@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Удалить комментарий</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f0f2f5;
+            padding: 40px 20px;
+        }
+        .container { max-width: 500px; margin: 0 auto; }
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        .icon { font-size: 60px; display: block; margin-bottom: 20px; }
+        h2 { color: #2d3748; margin-bottom: 15px; }
+        p { color: #4a5568; margin-bottom: 25px; }
+        .comment-text {
+            background: #f7fafc;
+            padding: 15px;
+            border-radius: 12px;
+            margin: 20px 0;
+            font-size: 16px;
+            color: #2d3748;
+        }
+        .btn {
+            padding: 10px 24px;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .btn-danger { background: #fc8181; color: white; }
+        .btn-danger:hover { background: #f56565; }
+        .btn-outline {
+            background: transparent;
+            border: 2px solid #e2e8f0;
+            color: #4a5568;
+        }
+        .btn-outline:hover { background: #f7fafc; }
+        .form-actions { display: flex; gap: 12px; justify-content: center; margin-top: 24px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <span class="icon">⚠️</span>
+            <h2>Удалить комментарий?</h2>
+            <p>Вы уверены, что хотите удалить этот комментарий? Это действие нельзя отменить.</p>
+            
+            <div class="comment-text">{{ comment.text }}</div>
+            
+            <form method="POST">
+                {% csrf_token %}
+                <div class="form-actions">
+                    <a href="{% url 'offer_detail' comment.offer.offer_id %}" class="btn btn-outline">Отмена</a>
+                    <button type="submit" class="btn btn-danger">🗑️ Удалить</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

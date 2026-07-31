@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Удалить проект</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f0f2f5;
+            padding: 40px 20px;
+        }
+        .container { max-width: 600px; margin: 0 auto; }
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        .icon { font-size: 80px; display: block; margin-bottom: 20px; }
+        h2 { color: #2d3748; margin-bottom: 15px; }
+        p { color: #4a5568; margin-bottom: 15px; line-height: 1.6; }
+        .project-info {
+            background: #f7fafc;
+            padding: 20px;
+            border-radius: 12px;
+            margin: 20px 0;
+            text-align: left;
+        }
+        .project-info .label { font-weight: 600; color: #2d3748; }
+        .project-info .value { color: #4a5568; margin-bottom: 5px; }
+        .warning {
+            background: #fed7d7;
+            padding: 15px;
+            border-radius: 12px;
+            color: #9b2c2c;
+            margin: 20px 0;
+            font-weight: 500;
+        }
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 16px;
+        }
+        .btn-danger { background: #fc8181; color: white; }
+        .btn-danger:hover { background: #f56565; transform: translateY(-2px); }
+        .btn-outline {
+            background: transparent;
+            border: 2px solid #e2e8f0;
+            color: #4a5568;
+        }
+        .btn-outline:hover { background: #f7fafc; }
+        .form-actions { display: flex; gap: 12px; justify-content: center; margin-top: 24px; }
+        .back-link {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        .back-link:hover { text-decoration: underline; }
+        .stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin: 15px 0;
+        }
+        .stat-item {
+            background: #f7fafc;
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        .stat-item .number {
+            font-size: 24px;
+            font-weight: 700;
+            color: #2d3748;
+        }
+        .stat-item .label {
+            font-size: 12px;
+            color: #718096;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="{% url 'manage_project' project.id %}" class="back-link">← Назад к управлению</a>
+        
+        <div class="card">
+            <span class="icon">⚠️</span>
+            <h2>Удалить проект?</h2>
+            <p>Вы уверены, что хотите удалить проект <strong>"{{ project.name }}"</strong>?</p>
+            
+            <div class="warning">
+                ⚠️ Это действие нельзя отменить! Все данные проекта будут удалены навсегда.
+            </div>
+            
+            <div class="project-info">
+                <div><span class="label">Название:</span> <span class="value">{{ project.name }}</span></div>
+                <div><span class="label">Создатель:</span> <span class="value">{{ project.created_by.get_full_name|default:project.created_by.username }}</span></div>
+                <div><span class="label">Дата создания:</span> <span class="value">{{ project.created_at|date:"d.m.Y H:i" }}</span></div>
+                <div><span class="label">Участников:</span> <span class="value">{{ project.users.count }}</span></div>
+                
+                <div class="stats">
+                    <div class="stat-item">
+                        <div class="number">{{ project.offers.count }}</div>
+                        <div class="label">Предложений</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="number">{{ project.offers.all|length }}</div>
+                        <div class="label">Голосов</div>
+                    </div>
+                </div>
+            </div>
+            
+            <p style="color: #fc8181; font-weight: 600;">
+                Будут удалены: все предложения, комментарии и голоса в этом проекте.
+            </p>
+            
+            <form method="POST">
+                {% csrf_token %}
+                <div class="form-actions">
+                    <a href="{% url 'manage_project' project.id %}" class="btn btn-outline">Отмена</a>
+                    <button type="submit" class="btn btn-danger">🗑️ Да, удалить проект</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

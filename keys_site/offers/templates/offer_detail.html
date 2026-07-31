@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Предложение #{{ offer.offer_id }}</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f0f2f5;
+            padding: 20px;
+        }
+        .container { max-width: 900px; margin: 0 auto; }
+        .back-link {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        .back-link:hover { text-decoration: underline; }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .offer-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        .offer-id { color: #718096; font-size: 14px; }
+        .status-badge {
+            padding: 4px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        .status-new { background: #bee3f8; color: #2b6cb0; }
+        .status-work { background: #fefcbf; color: #975a16; }
+        .status-pleasant_ones { background: #c6f6d5; color: #276749; }
+        .status-rejected { background: #fed7d7; color: #9b2c2c; }
+
+        .offer-text {
+            font-size: 20px;
+            color: #2d3748;
+            margin: 20px 0;
+            padding: 20px;
+            background: #f7fafc;
+            border-radius: 12px;
+            border-left: 4px solid #667eea;
+        }
+
+        .offer-meta {
+            display: flex;
+            gap: 20px;
+            color: #718096;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .author { display: flex; align-items: center; gap: 10px; }
+        .avatar {
+            width: 40px; height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        .offer-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .btn-warning { background: #f6ad55; color: white; }
+        .btn-warning:hover { background: #ed8936; }
+        .btn-danger { background: #fc8181; color: white; }
+        .btn-danger:hover { background: #f56565; }
+
+        .votes-section {
+            display: flex;
+            gap: 30px;
+            align-items: center;
+            padding: 15px 0;
+            border-top: 1px solid #e2e8f0;
+            border-bottom: 1px solid #e2e8f0;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .vote-btn {
+            padding: 8px 20px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            background: white;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.2s;
+        }
+        .vote-btn:hover { transform: scale(1.05); }
+        .vote-btn.like:hover { border-color: #48bb78; background: #c6f6d5; }
+        .vote-btn.dislike:hover { border-color: #fc8181; background: #fed7d7; }
+
+        .votes-details {
+            padding: 15px;
+            background: #f7fafc;
+            border-radius: 12px;
+            margin: 15px 0;
+        }
+        .votes-details h4 { margin-bottom: 10px; color: #4a5568; }
+        .votes-details ul { list-style: none; }
+        .votes-details li {
+            padding: 5px 0;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .comment {
+            padding: 15px;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            margin-bottom: 15px;
+        }
+        .comment-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .comment-author { font-weight: 600; color: #2d3748; }
+        .comment-date { color: #718096; font-size: 13px; }
+        .comment-text { color: #4a5568; }
+        .comment-actions { margin-top: 10px; display: flex; gap: 10px; }
+        .btn-sm {
+            padding: 4px 12px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        .btn-edit { background: #bee3f8; color: #2b6cb0; }
+        .btn-edit:hover { background: #90cdf4; }
+        .btn-delete { background: #fed7d7; color: #9b2c2c; }
+        .btn-delete:hover { background: #feb2b2; }
+
+        .comment-form textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-family: inherit;
+            resize: vertical;
+        }
+        .comment-form textarea:focus { outline: none; border-color: #667eea; }
+        .comment-form .btn-submit {
+            margin-top: 10px;
+            padding: 8px 20px;
+            border: none;
+            border-radius: 12px;
+            background: #667eea;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .comment-form .btn-submit:hover { background: #5a67d8; }
+
+        .messages { margin-bottom: 20px; }
+        .message {
+            padding: 12px 20px;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            font-weight: 500;
+        }
+        .message.success { background: #c6f6d5; color: #276749; }
+        .message.error { background: #fed7d7; color: #9b2c2c; }
+
+        @media (max-width: 768px) {
+            .card { padding: 20px; }
+            .offer-text { font-size: 16px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="{% url 'index' %}" class="back-link">← Назад к списку</a>
+
+        {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+            <div class="message {{ message.tags }}">{{ message }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="card">
+            <div class="offer-header">
+                <span class="offer-id">#{{ offer.offer_id }}</span>
+                <span class="status-badge status-{{ offer.status }}">{{ offer.get_status_display }}</span>
+            </div>
+
+            <div class="offer-text">{{ offer.offer_text }}</div>
+
+            <div class="offer-meta">
+                <div class="author">
+                    <div class="avatar">{{ offer.name|slice:":1"|upper }}</div>
+                    <span>{{ offer.name }}</span>
+                </div>
+                <span>📅 {{ offer.date }}</span>
+                {% if offer.project %}
+                    <span>📁 {{ offer.project.name }}</span>
+                {% endif %}
+            </div>
+
+            <div class="offer-actions">
+                {% if user == offer.author or user.is_superuser %}
+                    <a href="{% url 'edit_offer' offer.offer_id %}" class="btn btn-warning">✏️ Редактировать</a>
+                    <a href="{% url 'delete_offer' offer.offer_id %}" class="btn btn-danger" onclick="return confirm('Удалить предложение?')">🗑️ Удалить</a>
+                {% endif %}
+            </div>
+
+            <div class="votes-section">
+                <div>
+                    <button class="vote-btn like" onclick="vote('{{ offer.offer_id }}', 'like')">👍 <span id="like-{{ offer.offer_id }}">{{ offer.like }}</span></button>
+                    <button class="vote-btn dislike" onclick="vote('{{ offer.offer_id }}', 'dislike')">👎 <span id="dislike-{{ offer.offer_id }}">{{ offer.dislike }}</span></button>
+                </div>
+                <div>
+                    <span style="font-weight: 600;">Всего: <span id="total-{{ offer.offer_id }}">{{ offer.get_total_votes }}</span></span>
+                </div>
+                <div style="color: #718096;">🎯 Осталось голосов: {{ user_votes_count }}</div>
+            </div>
+
+            {% if votes_details %}
+            <div class="votes-details">
+                <h4>Кто голосовал:</h4>
+                <ul>
+                    {% for vote in votes_details %}
+                    <li>
+                        <span>{{ vote.user_name }}</span>
+                        <span style="font-weight: 600; color: {% if vote.vote_type == 'За' %}#48bb78{% else %}#fc8181{% endif %};">
+                            {{ vote.vote_type }}
+                        </span>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="card">
+            <h3 style="margin-bottom: 20px;">💬 Комментарии ({{ comments.count }})</h3>
+
+            {% if user.is_authenticated %}
+            <div class="comment-form">
+                <form method="POST">
+                    {% csrf_token %}
+                    <textarea name="comment_text" rows="3" placeholder="Напишите комментарий..." required></textarea>
+                    <button type="submit" class="btn-submit">📤 Отправить</button>
+                </form>
+            </div>
+            {% else %}
+            <p style="color: #718096;">🔑 <a href="{% url 'login' %}">Войдите</a>, чтобы оставить комментарий</p>
+            {% endif %}
+
+            <div style="margin-top: 20px;">
+                {% for comment in comments %}
+                <div class="comment">
+                    <div class="comment-header">
+                        <span class="comment-author">{{ comment.user.get_full_name|default:comment.user.username }}</span>
+                        <span class="comment-date">{{ comment.created_at|date:"d.m.Y H:i" }}</span>
+                    </div>
+                    <div class="comment-text">{{ comment.text }}</div>
+                    {% if user == comment.user %}
+                    <div class="comment-actions">
+                        <a href="{% url 'edit_comment' comment.id %}" class="btn-sm btn-edit">✏️ Редактировать</a>
+                        <form method="POST" action="{% url 'delete_comment' comment.id %}" style="display: inline;">
+                            {% csrf_token %}
+                            <button type="submit" class="btn-sm btn-delete" onclick="return confirm('Удалить комментарий?')">🗑️ Удалить</button>
+                        </form>
+                    </div>
+                    {% endif %}
+                </div>
+                {% empty %}
+                <p style="color: #a0aec0; text-align: center; padding: 20px;">Нет комментариев</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function getCSRFToken() {
+            return document.querySelector('[name=csrfmiddlewaretoken]')?.value || '';
+        }
+
+        function vote(offerId, voteType) {
+            fetch(`/offer/${offerId}/vote/`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': getCSRFToken(),
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: `vote_type=${voteType}`
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    alert(data.error);
+                    return;
+                }
+                document.getElementById(`like-${offerId}`).textContent = data.like;
+                document.getElementById(`dislike-${offerId}`).textContent = data.dislike;
+                document.getElementById(`total-${offerId}`).textContent = data.like + data.dislike;
+                
+                const votesInfo = document.querySelector('.votes-section div:last-child');
+                if (votesInfo) {
+                    votesInfo.textContent = `🎯 Осталось голосов: ${data.available_votes}`;
+                }
+            })
+            .catch(error => {
+                console.error('Ошибка:', error);
+                alert('Произошла ошибка при голосовании');
+            });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,147 @@
+<div class="offers-table">
+    {% if offers %}
+    <table>
+        <thead>
+            <tr>
+                <th>Текст предложения</th>
+                <th>Автор</th>
+                <th>Голоса</th>
+                <th>Дата</th>
+                <th>Действия</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for offer in offers %}
+            <tr>
+                <td style="max-width: 500px; word-wrap: break-word; word-break: break-word; padding: 12px 16px; vertical-align: middle;">
+                    <a href="{% url 'offer_detail' offer.offer_id %}" class="offer-text" style="display: block; color: #333; text-decoration: none; line-height: 1.5; word-wrap: break-word; word-break: break-word;">
+                        {{ offer.offer_text }}
+                    </a>
+                </td>
+                
+                <td style="vertical-align: middle;">
+                    <div class="offer-author">
+                        <div class="avatar">{{ offer.name|slice:":1"|upper }}</div>
+                        {{ offer.name }}
+                    </div>
+                </td>
+                
+                <td style="vertical-align: middle;">
+                    <button class="vote-btn like {% if offer.user_vote == 'like' %}active{% endif %}" 
+                            onclick="vote('{{ offer.offer_id }}', 'like')">
+                        👍 <span id="like-{{ offer.offer_id }}">{{ offer.like }}</span>
+                    </button>
+                    <button class="vote-btn dislike {% if offer.user_vote == 'dislike' %}active{% endif %}" 
+                            onclick="vote('{{ offer.offer_id }}', 'dislike')">
+                        👎 <span id="dislike-{{ offer.offer_id }}">{{ offer.dislike }}</span>
+                    </button>
+                    <br>
+                    <span class="vote-count" style="font-weight: bold; font-size: 14px; color: #433E4D; background: #ffffff; padding: 4px 12px; border-radius: 12px; display: inline-block; border: 1px solid #ddd;">
+                        🗳️ Всего голосов: <span id="total-{{ offer.offer_id }}">{{ offer.get_total_votes }}</span>
+                    </span>
+                </td>
+                
+                <td class="offer-date" style="vertical-align: middle; white-space: nowrap;">{{ offer.date }}</td>
+                
+                <td style="vertical-align: middle;">
+                    <div class="offer-actions">
+                        {% if user == offer.author or user.is_superuser %}
+                            <a href="{% url 'edit_offer' offer.offer_id %}" class="btn btn-warning btn-sm">✏️</a>
+                            <a href="{% url 'delete_offer' offer.offer_id %}" class="btn btn-danger btn-sm" onclick="return confirm('Удалить предложение?')">🗑️</a>
+                        {% endif %}
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+        <span class="emoji">📭</span>
+        <p>Нет предложений в этом статусе</p>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+
+function vote(offerId, voteType) {
+    console.log('Vote called for:', offerId, voteType);
+    
+    const formData = new FormData();
+    formData.append('vote_type', voteType);
+    
+    // ===== ИСПРАВЛЕННЫЙ URL =====
+    fetch(`/offer/${offerId}/vote/`, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': getCookie('csrftoken')
+        },
+        body: formData
+    })
+    .then(response => {
+        console.log('Response status:', response.status);
+        if (!response.ok) {
+            return response.text().then(text => {
+                throw new Error(`HTTP ${response.status}: ${text.substring(0, 100)}`);
+            });
+        }
+        return response.json();
+    })
+    .then(data => {
+        console.log('Server response:', data);
+        
+        if (data.status === 'success') {
+            document.getElementById(`like-${offerId}`).textContent = data.like;
+            document.getElementById(`dislike-${offerId}`).textContent = data.dislike;
+            document.getElementById(`total-${offerId}`).textContent = data.total;
+            
+            const likeBtn = document.querySelector(`.vote-btn.like[onclick*="${offerId}"]`);
+            const dislikeBtn = document.querySelector(`.vote-btn.dislike[onclick*="${offerId}"]`);
+            
+            if (likeBtn && dislikeBtn) {
+                likeBtn.classList.remove('active');
+                dislikeBtn.classList.remove('active');
+                
+                if (data.user_vote === 'like') {
+                    likeBtn.classList.add('active');
+                    console.log('Like button activated');
+                } else if (data.user_vote === 'dislike') {
+                    dislikeBtn.classList.add('active');
+                    console.log('Dislike button activated');
+                } else {
+                    console.log('Vote cancelled');
+                }
+            }
+            
+            if (data.available_votes !== undefined) {
+                const votesCountElement = document.getElementById('user-votes-count');
+                if (votesCountElement) {
+                    votesCountElement.textContent = data.available_votes;
+                    console.log('Available votes updated to:', data.available_votes);
+                }
+            }
+        } else {
+            alert(data.message || 'Ошибка при голосовании');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Произошла ошибка: ' + error.message);
+    });
+}
+</script>
